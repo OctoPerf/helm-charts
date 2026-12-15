@@ -35,7 +35,7 @@ This agent is compatible with OctoPerf Enterprise-Edition `>= 12.11.0`.
 
 The agent requires access to the following Kubernetes APIs:
 - pods/log,
-- pods/exec,
+- pods/exec (get, create): the agent runs commands in its load generators over a WebSocket, which Kubernetes authorizes on both verbs,
 - pods (get, watch, list, create, delete).
 
 Run an agent on every node you would like to use for running JMeter pods. An agent will only schedule JMeter pods on the same node as where it's running.
@@ -123,6 +123,7 @@ A few things to know:
 
 ### Upgrading to chart 18.1.0
 
+- **The agent's role grants `get` and `create` on `pods/exec`**, where it granted `create` only: without `get`, Kubernetes refuses the agent's commands to its load generators with a 403, so a Live load command and the update of a running test's properties failed. An installation with `rbac.create: false` adds `get` to its own role.
 - **This chart needs OctoPerf 18.1.0 or later.** From 18.1.0, `MEMORY_REQUEST_MB` is the whole memory of a load generator: its JVM heap plus 256 MB for what the JVM needs beyond it (metaspace, code cache, thread stacks, native memory). Before, it was the heap alone, and only the factor of `2` left room for the rest of the JVM.
 - The default memory factors go from `2` to `1.25`: a pod is capped 25% above what OctoPerf sized for it, e.g. `500Mi` instead of `288Mi` for a JMeter load generator of 2 virtual users on a provider with a base memory of 128 MB.
 - **With an OctoPerf server older than 18.1.0, keep `memory-factor: 2`** under `octoperf.container.resources.requests` and `octoperf.container.resources.limits`: with `1.25`, a load generator gets 1.25 times its heap and is killed by the OOM killer.
