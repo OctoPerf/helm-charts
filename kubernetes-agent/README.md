@@ -36,7 +36,7 @@ This agent is compatible with OctoPerf Enterprise-Edition `>= 12.11.0`.
 
 The agent requires access to the following Kubernetes APIs:
 - pods/log,
-- pods/exec,
+- pods/exec (get, create): the agent runs commands in its load generators over a WebSocket, which Kubernetes authorizes on both verbs,
 - pods (get, watch, list, create, delete).
 
 Run an agent on every node you would like to use for running JMeter pods. An agent will only schedule JMeter pods on the same node as where it's running.
@@ -121,6 +121,10 @@ A few things to know:
 | `octoperf.container.security-context` | `{}` | Container-level security context of the load generator containers. See below. |
 | `octoperf.pod.spec.image-pull-secrets` | `[]` | Secrets used to pull the load generator images, e.g. `- name: my-registry-secret`. The secrets must exist in the namespace. |
 | `octoperf.pod.spec.security-context` | `{}` | Pod-level security context of the load generator pods. See below. |
+
+### Upgrading to chart 18.0.5
+
+- **The agent's role grants `get` and `create` on `pods/exec`**, where it granted `create` only: without `get`, Kubernetes refuses the agent's commands to its load generators with a 403, so the update of a running test's properties failed. An installation with `rbac.create: false` adds `get` to its own role.
 
 ### Upgrading to chart 18.0.2
 
