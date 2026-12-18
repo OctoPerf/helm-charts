@@ -7,7 +7,7 @@ maintainers:
 name: enterprise-edition
 version: "18.1.0"
 apiVersion: "v2"
-appVersion: "18.0.0"
+appVersion: "18.1.0"
 icon: https://octoperf.com/img/octoperf-logo-text.svg
 dependencies:
   - name: elasticsearch
